@@ -88,21 +88,22 @@ def web_images(d, out):
                 except Exception: pass
         raise RuntimeError('ไม่พบภาพ')
     def sat():
-        # ภาพล่าสุดตามหน้าแรก satda.tmd.go.th ณ เวลาที่โหลด
-        try:
-            m = re.search(r'wp-content/uploads/data/(\d{8})/(\d{12})_sat\.jpg', get('https://satda.tmd.go.th/').text)
-            if m:
-                b = get('https://satda.tmd.go.th/' + m.group(0)).content
-                if len(b) > 10000: return b
-        except Exception: pass
-        prev = (d - datetime.timedelta(days=1)).strftime('%Y%m%d')
-        tries = [(ymd, h) for h in ['0700', '0600', '0500', '0400', '0300', '0200', '0100', '0000']] + [(prev, h) for h in ['2300', '2200', '2100']]
-        for day, hh in tries:
-            try:
-                b = get('https://satda.tmd.go.th/wp-content/uploads/data/%s/%s%s_sat.jpg' % (day, day, hh)).content
-                if len(b) > 10000: return b
-            except Exception: pass
-        raise RuntimeError('ไม่พบภาพดาวเทียม')
+        # ภาพดาวเทียม Himawari-9 (JMA) พื้นที่ Southeast Asia 1 แบบ Sandwich ภาพล่าสุด (ทุก 10 นาที, เวลา UTC)
+        from io import BytesIO
+        from PIL import Image as _I
+        now = datetime.datetime.utcnow()
+        t = now.replace(minute=now.minute // 10 * 10, second=0, microsecond=0)
+        for k in range(1, 19):
+            hm = (t - datetime.timedelta(minutes=10 * k)).strftime('%H%M')
+            for band in ('snd', 'b13'):
+                try:
+                    b = get('https://www.data.jma.go.jp/mscweb/data/himawari/img/se1/se1_%s_%s.jpg' % (band, hm)).content
+                    if len(b) > 20000:
+                        im = _I.open(BytesIO(b)).convert('RGB')
+                        im = im.resize((im.width * 2, im.height * 2), _I.LANCZOS)
+                        o = BytesIO(); im.save(o, 'JPEG', quality=92); return o.getvalue()
+                except Exception: pass
+        raise RuntimeError('ไม่พบภาพดาวเทียม Himawari')
     jobs = {'5.png': lambda: tmd('daily', 5), '6.png': lambda: tmd('risk', 6), '7.jpg': sat,
             '8.jpg': lambda: get('https://weather.tmd.go.th/ryg/ryg240_latest.jpg').content}
     for name, fn in jobs.items():
