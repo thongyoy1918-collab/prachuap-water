@@ -3,6 +3,7 @@ on: workflow_dispatch
 jobs:
   t:
     runs-on: ubuntu-latest
+    permissions: {contents: write}
     steps:
       - run: |
           mkdir out; cd out
@@ -13,5 +14,7 @@ jobs:
           for a in se1 se2 se3 ha1 ha2 ha3 ha4; do for b in b13 trm snd; do
             c=$(curl -s -o ${a}_${b}.jpg -w "%{http_code} %{size_download}" $B/img/$a/${a}_${b}_$H.jpg); echo "$a $b $H $c"; done; done
           find . -size -5k -delete
-      - uses: actions/upload-artifact@v4
-        with: {name: jma, path: out}
+      - uses: actions/checkout@v4
+        with: {path: repo}
+      - run: |
+          mkdir -p repo/diag/jma && cp out/*.jpg repo/diag/jma/ && cd repo && git config user.name bot && git config user.email bot@x && git add diag && git commit -qm "diag jma imgs" && git push
