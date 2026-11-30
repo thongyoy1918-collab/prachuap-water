@@ -6,7 +6,4 @@ jobs:
     steps:
       - run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36"
-          for u in https://www.tmd.go.th/forecast/daily https://www.tmd.go.th/forecast/heavyrainriskarea https://satda.tmd.go.th/ https://satda.tmd.go.th/wp-content/uploads/data/20261130/202611300400_sat.jpg https://weather.tmd.go.th/ryg/ryg240_latest.jpg; do
-            curl -s -o /tmp/o -m 30 -A "$UA" -w "%{http_code} %{size_download} %{remote_ip} $u\n" "$u"; done
-          curl -s -m 30 -A "$UA" https://www.tmd.go.th/forecast/daily | grep -oE '[^"'"'"' ]*(daily-graphic|infographic)[^"'"'"' ]*\.png' | head -5
-          curl -s -m 30 -A "$UA" https://www.tmd.go.th/forecast/daily | head -c 600
+          for p in daily heavyrainriskarea; do echo "== $p"; curl -s -m 30 -A "$UA" https://www.tmd.go.th/forecast/$p | grep -oiE '(src|href|content)="[^"]*\.(png|jpg|jpeg|webp)[^"]*"' | sort -u | head -40; done
