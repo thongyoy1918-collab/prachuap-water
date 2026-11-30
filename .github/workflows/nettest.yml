@@ -6,4 +6,4 @@ jobs:
     steps:
       - run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36"
-          for p in daily heavyrainriskarea; do echo "== $p"; curl -s -m 30 -A "$UA" https://www.tmd.go.th/forecast/$p | grep -oiE '(src|href|content)="[^"]*\.(png|jpg|jpeg|webp)[^"]*"' | sort -u | head -40; done
+          for u in https://www.tmd.go.th/weather/satellite https://www.tmd.go.th/satellite https://weather.tmd.go.th/ https://www.tmd.go.th/ ; do echo "== $u $(curl -s -o /tmp/o -m 30 -A "$UA" -w '%{http_code}' "$u")"; grep -oiE '(src|href)="[^"]*(sat|himawari|Satellite)[^"]*"' /tmp/o | sort -u | head -15; done

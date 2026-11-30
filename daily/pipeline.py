@@ -77,14 +77,15 @@ def web_images(d, out):
     def tmd(kind, name):
         page = 'https://www.tmd.go.th/forecast/' + ('daily' if kind == 'daily' else 'heavyrainriskarea')
         try:
-            m = re.search(r'(?:https://www\.tmd\.go\.th)?/media/forecast/daily-graphic/' + kind + r'-[^"\'\s?]+\.png', get(page).text)
+            m = re.search(r'(?:https://www\.tmd\.go\.th)?/media/forecast/[\w-]+/' + kind + r'-[^"\'\s?]+\.png', get(page).text)   # กรมอุตุฯ ย้ายโฟลเดอร์ภาพบ่อย (daily-graphic → info_7days)
             if m:
                 u = m.group(0); u = u if u.startswith('http') else 'https://www.tmd.go.th' + u
                 return get(u).content
         except Exception: pass
         for hh in ['0600', '0500', '0400', '1200', '1800', '0000']:
-            try: return get('https://www.tmd.go.th/media/forecast/daily-graphic/%s-%d-%s-%d-%s.png' % (kind, d.day, EN_M[d.month], d.year, hh)).content
-            except Exception: pass
+            for fol in ('info_7days', 'daily-graphic', 'infographic'):
+                try: return get('https://www.tmd.go.th/media/forecast/%s/%s-%d-%s-%d-%s.png' % (fol, kind, d.day, EN_M[d.month], d.year, hh)).content
+                except Exception: pass
         raise RuntimeError('ไม่พบภาพ')
     def sat():
         # ภาพล่าสุดตามหน้าแรก satda.tmd.go.th ณ เวลาที่โหลด
