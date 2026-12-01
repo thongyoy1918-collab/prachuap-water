@@ -1,2 +1,4 @@
 .tmp_daily/
 .tmp_fix/
+__pycache__/
+*.pyc
