@@ -116,6 +116,10 @@ def read_report(path):
                     amp=amp.replace('อ.เมืองฯ','อ.เมืองประจวบฯ')
                     res[key]={'amp':amp,'cap':n(r[3],3),'cur':n(r[4],3),'pct':n(r[5],3),'recv':n(r[7],3),'inf':n(r[8],3),
                               'rel':n(r[c_rel],3),'cms':n(r[c_rel+1],3),'ra':round(sum((r[k] if isnum(r[k]) else 0) for k in range(9,c_rel,2)),3),'rain':[n(r[k],1) for k in c_rain],'rain3':n(r[c_rain3],1)}
+    for key,v in res.items():  # น้ำไหลลง/ระบาย กรอกเป็น ลบ.ม. แทน ล้าน ลบ.ม. (เช่น 472 แทน 0.472) → แปลงหน่วย
+        for f in ('inf','rel'):
+            if isnum(v.get(f)) and v.get('cap') and abs(v[f])>max(5,v['cap']*0.2):
+                print('unit fix',key,f,v[f],'->',round(v[f]/1000,3),file=sys.stderr);v[f]=round(v[f]/1000,3)
     if len(res)!=9: raise SystemExit(f'expected 9 reservoirs in sheet 1.0, found {sorted(res)}')
     # sheet รวม: level, yearly rain, stream yesterday
     ws=wb['รวม']
