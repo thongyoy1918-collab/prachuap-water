@@ -45,13 +45,14 @@ async function tmap(DATA, W, H, S) {
   // neighbour labels
   const BX = []; const hit = b => BX.some(o => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3])); const occ = b => BX.push(b);
   S.nb.forEach(n => { let sx = 0, sy = 0, m = 0; n.r.forEach(r => r.forEach(q => { sx += q[0]; sy += q[1]; m++; })); const x = X(sx / m), y = Y(sy / m); if (x > fx0 + 80 && x < fx1 - 80 && y > fy0 + 40 && y < fy1 - 40) { T('ต.' + n.t, x, y, { s: 34, w: 700, c: '#8A96A3', a: 'center', halo: '#fff', hw: 6 }); occ([x - 90, y - 34, x + 90, y + 8]); } });
-  T('อ่าวไทย', X(lon1) - 140, Y(cy), { s: 48, w: 700, c: WTR, a: 'center', i: true, rot: Math.PI / 2 });
+  { let best = null; for (let fx = 0.97; fx > 0.55; fx -= 0.03) for (let fyy = 0.3; fyy <= 0.75; fyy += 0.15) { const px = fx0 + fw * fx, py = fy0 + fh * fyy; let ok = c.isPointInPath(SEA, px, py) && !c.isPointInPath(TP, px, py); for (const d of [-170, 170]) ok = ok && c.isPointInPath(SEA, px, py + d); if (ok) { best = [px, py]; break; } if (best) break; } if (best) T('อ่าวไทย', best[0], best[1], { s: 48, w: 700, c: WTR, a: 'center', b: 'middle', i: true, rot: Math.PI / 2 }); }
   // reservoirs
   const REG = []; S.res.forEach((r, i) => { const id = 'S' + (i + 1); REG.push(Object.assign({ id }, r)); const x = X(r.lon), y = Y(r.lat); c.save(); c.beginPath(); c.moveTo(x, y - 22); c.lineTo(x - 20, y + 14); c.lineTo(x + 20, y + 14); c.closePath(); c.fillStyle = RED; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); c.restore(); occ([x - 22, y - 24, x + 22, y + 16]);
     for (const [dx, al] of [[28, 'left'], [-28, 'right']]) { const t = id + ' ' + r.n.replace('อ่างฯ ', ''); const w = tw(t, 26, 700); const b = al === 'left' ? [x + dx, y - 18, x + dx + w, y + 10] : [x + dx - w, y - 18, x + dx, y + 10]; if (!hit(b) || al === 'right') { occ(b); T(t, x + dx, y + 8, { s: 26, w: 700, c: '#9A3B0B', a: al, halo: '#fff', hw: 6 }); break; } } });
   // villages
   S.V.forEach(v => { const x = X(v.lon), y = Y(v.lat); c.save(); c.beginPath(); c.arc(x, y, 12, 0, 7); c.fillStyle = NAVY; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke(); c.restore(); occ([x - 14, y - 14, x + 14, y + 14]); });
-  S.V.forEach(v => { const x = X(v.lon), y = Y(v.lat), t = 'ม.' + v.m + ' ' + v.n, w = tw(t, 30, 700);
+  const DENSE = S.V.length > 18; S.V.forEach((v, i) => { v.no = DENSE ? String(i + 1) : String(v.m); });
+  S.V.forEach(v => { const x = X(v.lon), y = Y(v.lat), t = DENSE ? v.no : (v.m !== '–' ? 'ม.' + v.m + ' ' : '') + v.n, fs = DENSE ? 24 : 30, w = tw(t, fs, 700);
     const opts = [[x + 20, y + 10, 'left'], [x - 20, y + 10, 'right'], [x, y - 22, 'center'], [x, y + 46, 'center'], [x + 20, y + 40, 'left'], [x - 20, y - 16, 'right']];
     let done = false; for (const [lx, ly, al] of opts) { const x0 = al === 'left' ? lx : al === 'right' ? lx - w : lx - w / 2, b = [x0 - 4, ly - 30, x0 + w + 4, ly + 8]; if (!hit(b)) { occ(b); T(t, lx, ly, { s: 30, w: 700, c: TX, a: al, halo: '#fff', hw: 8 }); done = true; break; } }
     if (!done) T(t, x + 20, y + 10, { s: 30, w: 700, c: TX, a: 'left', halo: '#fff', hw: 8 }); });
@@ -91,12 +92,18 @@ async function tmap(DATA, W, H, S) {
     T(t, lx + 80, ly, { s: 22 }); });
   y += 36 + 4 * 40; line(x0, y, x0 + pw, y, INK, 1.5); y += 42;
   T('ตารางที่ 1  หมู่บ้านและลำน้ำในพื้นที่', x0, y, { s: 28, w: 700, c: NAVY }); y += 14;
-  const c1 = [8, 70, 250, 380]; c.fillStyle = NAVY2; c.fillRect(x0, y, pw, 36); ['หมู่', 'ชื่อหมู่บ้าน', 'พื้นที่*', 'ลำน้ำในพื้นที่'].forEach((h, i) => T(h, x0 + c1[i], y + 27, { s: 22, w: 700, c: '#fff' })); y += 36;
-  S.V.forEach((v, i) => { const yy = y + i * 33; if (i % 2) { c.fillStyle = '#EEF4F8'; c.fillRect(x0, yy, pw, 33); } T(String(v.m), x0 + c1[0] + 10, yy + 25, { s: 22, w: 700, c: TX }); T(v.n, x0 + c1[1], yy + 25, { s: 22 }); T(v.area.toFixed(1), x0 + c1[2], yy + 25, { s: 22 }); let st = v.st.join(', ') || '–'; while (tw(st, 21) > pw - c1[3] - 8) st = st.slice(0, -2); T(st, x0 + c1[3], yy + 25, { s: 21, c: WTR, i: true }); });
-  y += S.V.length * 33; line(x0, y, x0 + pw, y, INK, 1.5); y += 26; T('* ตร.กม. โดยประมาณ จากการแบ่งพื้นที่ตามที่ตั้งหมู่บ้าน', x0, y, { s: 20, c: MUTE }); y += 40;
+  const nV = S.V.length, two = nV > 14, rh = two ? 30 : 33;
+  if (!two) { const c1 = [8, 70, 250, 380]; c.fillStyle = NAVY2; c.fillRect(x0, y, pw, 36); ['หมู่', 'ชื่อหมู่บ้าน', 'พื้นที่*', 'ลำน้ำในพื้นที่'].forEach((h, i) => T(h, x0 + c1[i], y + 27, { s: 22, w: 700, c: '#fff' })); y += 36;
+    S.V.forEach((v, i) => { const yy = y + i * rh; if (i % 2) { c.fillStyle = '#EEF4F8'; c.fillRect(x0, yy, pw, rh); } T(String(v.m), x0 + c1[0] + 10, yy + 25, { s: 22, w: 700, c: TX }); T(v.n, x0 + c1[1], yy + 25, { s: 22 }); T(v.area.toFixed(1), x0 + c1[2], yy + 25, { s: 22 }); let st = v.st.join(', ') || '–'; while (tw(st, 21) > pw - c1[3] - 8) st = st.slice(0, -2); T(st, x0 + c1[3], yy + 25, { s: 21, c: WTR, i: true }); });
+    y += nV * rh; }
+  else { const half = Math.ceil(nV / 2), cw = pw / 2; c.fillStyle = NAVY2; c.fillRect(x0, y, pw, 34); [0, 1].forEach(k => [DENSE ? 'ลำดับ' : 'หมู่', 'ชื่อ', 'พื้นที่*'].forEach((h, i) => T(h, x0 + k * cw + [8, 60, cw - 90][i], y + 25, { s: 21, w: 700, c: '#fff' }))); y += 34;
+    const rr = Math.min(rh, (H - IN - 560 - y) / half);
+    S.V.forEach((v, i) => { const k = i < half ? 0 : 1, r = i % half, yy = y + r * rr, xx = x0 + k * cw; if (r % 2) { c.fillStyle = '#EEF4F8'; c.fillRect(xx, yy, cw, rr); } T(v.no, xx + 10, yy + rr - 8, { s: 20, w: 700, c: TX }); let nm = v.n; while (tw(nm, 20) > cw - 160) nm = nm.slice(0, -1); T(nm, xx + 60, yy + rr - 8, { s: 20 }); T(v.area.toFixed(1), xx + cw - 90, yy + rr - 8, { s: 20 }); });
+    y += half * rr; }
+  line(x0, y, x0 + pw, y, INK, 1.5); y += 26; T('* ตร.กม. โดยประมาณ จากการแบ่งพื้นที่ตามที่ตั้งหมู่บ้าน', x0, y, { s: 20, c: MUTE }); y += 40;
   T('ตารางที่ 2  ลำน้ำและอ่างเก็บน้ำ', x0, y, { s: 28, w: 700, c: NAVY }); y += 10;
   const Ls = S.L.slice(0, 10).map(l => l[0] + ' ' + l[1] + ' กม.'); let lx = x0, ly = y + 30; Ls.forEach(t => { const w = tw(t, 21) + 26; if (lx + w > x0 + pw) { lx = x0; ly += 30; } T(t, lx, ly, { s: 21, c: WTR }); lx += w; }); y = ly + 14;
-  REG.forEach((r, i) => { const yy = y + 24 + i * 30; T(r.id, x0 + 8, yy, { s: 21, w: 700, c: '#9A3B0B' }); T(r.n.replace('อ่างฯ ', 'อ่างฯ '), x0 + 64, yy, { s: 21 }); T('ม.' + r.v, x0 + 380, yy, { s: 21 }); T('ความจุ ' + r.cap.toFixed(3) + ' ล้าน ลบ.ม.', x0 + pw - 8, yy, { s: 21, a: 'right' }); });
+  REG.slice(0, 8).forEach((r, i) => { const yy = y + 24 + i * 30; T(r.id, x0 + 8, yy, { s: 21, w: 700, c: '#9A3B0B' }); T(r.n.replace('อ่างฯ ', 'อ่างฯ '), x0 + 64, yy, { s: 21 }); T(r.v !== '–' ? 'ม.' + r.v : '', x0 + 380, yy, { s: 21 }); T('ความจุ ' + r.cap.toFixed(3) + ' ล้าน ลบ.ม.', x0 + pw - 8, yy, { s: 21, a: 'right' }); });
   y += 24 + REG.length * 30 + 10;
   const tbY = H - IN - 230; line(x0 - 30, tbY, W - IN, tbY, INK, 1.5);
   const nts = ['ขอบเขตหมู่บ้านเป็นค่าประมาณ (แบ่งพื้นที่ตามจุดที่ตั้งหมู่บ้านที่ใกล้ที่สุด) ไม่ใช่แนวเขตทางราชการ', 'ลำน้ำแสดงตามแนวจริงจากชั้นข้อมูลลำน้ำ สชป.14'];
