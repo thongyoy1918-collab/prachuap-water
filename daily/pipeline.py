@@ -294,13 +294,12 @@ def main(src, run_id='local'):
     json.dump(feed_obj, open(os.path.join(ROOT, 'line', feed), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(dict(iso=iso, errors=err, images=len(have)), open(os.path.join(out, 'status.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('OK', iso, 'images', len(have), 'messages', len(msgs), 'errors', err)
-    # เก็บข้อมูลของวันไว้ทำรายงานประจำสัปดาห์ แล้วสร้างรายงาน 7 วันล่าสุดใหม่ (prm/weekly/latest.*)
+    # เก็บข้อมูลของวันไว้ทำรายงานประจำสัปดาห์ (daily/weekly.py — งานอัปเดตแดชบอร์ด 07.47 น. เป็นผู้สร้างรายงาน)
     try:
-        hd = os.path.join(HERE, 'hist'); os.makedirs(hd, exist_ok=True)
-        json.dump({'s1': P['s1'], 'sr': P['sr']}, open(os.path.join(hd, iso + '.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-        sys.path.insert(0, HERE); import weekly; weekly.build()
+        hd = os.path.join(HERE, 'hist'); os.makedirs(hd, exist_ok=True); hf = os.path.join(hd, iso + '.json')
+        if not os.path.exists(hf): json.dump({'s1': P['s1'], 'sr': P['sr']}, open(hf, 'w', encoding='utf-8'), ensure_ascii=False)
     except Exception as e:
-        print('weekly error', e)
+        print('hist error', e)
 
 if __name__ == '__main__':
     main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'local')
