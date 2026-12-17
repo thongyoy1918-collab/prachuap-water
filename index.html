@@ -2397,6 +2397,21 @@ el.innerHTML=`<h3>สรุปพื้นที่ประสบอุทก�
         <div class="sec-h"><div><h2>รายงานน้ำประจำวัน</h2><p>ข้อความรายงาน LINE ภาพรายงาน 14 ภาพ และไฟล์ PDF ของทุกเช้า ย้อนหลังรายวัน</p></div></div>
         <p class="wx-note">เปิดหน้ารายงานน้ำประจำวันในแท็บใหม่ · <a href="https://thongyoy1918-collab.github.io/prachuap-water/report/" target="_blank" rel="noopener">https://thongyoy1918-collab.github.io/prachuap-water/report/</a></p>
       </section>
+      <section id="month"><!--mo-->
+        <style>
+        .mo-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+        .mo-c{all:unset;cursor:pointer;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+        .mo-c:hover{border-color:var(--accent)}.mo-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+        .mo-c img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;display:block;background:#fff}
+        .mo-c .b{padding:10px 13px 12px;display:flex;flex-direction:column;gap:3px}
+        .mo-c .b b{font-size:15px}.mo-c .b .v{font-size:13px;color:var(--muted)}.mo-c .b .v strong{color:var(--ink);font-size:16px}
+        .mo-st{align-self:flex-start;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff}
+        .mo-dn{color:#E06A3A}.mo-up{color:#2FA46B}
+        </style>
+        <div class="sec-h"><div><h2>ปริมาณน้ำในอ่างย้อนหลัง 1 เดือน</h2><p id="moSub">ข้อมูลรายวัน 9 อ่าง · ระดับน้ำ ปริมาณน้ำ น้ำไหลลง การระบาย ฝน และเกณฑ์ Rule Curve · บันทึกเป็นภาพ PDF หรือ Excel</p></div></div>
+        <div class="mo-g" id="moG"><p class="wx-note">กำลังโหลด…</p></div>
+        <p class="wx-note" style="margin-top:12px">อัปเดตอัตโนมัติทุกเช้าพร้อมแดชบอร์ด · ย้อนหลัง 31 วันนับจากรายงานล่าสุด · ภาพ A4 ความละเอียดสูง</p>
+      </section>
       <section id="floodrep">
         <style>
         .fr-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
@@ -6726,6 +6741,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("#flPdf,#fl
     {id:"flood",cat:"อุทกภัย 69",chip:["ดำเนินการ "+FLOOD.sites.length+" จุด","info"],t:"การให้ความช่วยเหลือ อุทกภัย 69",d:"สนับสนุนเครื่องสูบน้ำ รถขุด และเครื่องจักร-เครื่องมือในพื้นที่ประสบภัย",ic:I.help,c:"#E07A1F",n:String(FLOOD.sites.length),u:"จุด",s:Object.entries(FLOOD.types).map(([k,t])=>[t[0].replace(/ .*/,""),FLOOD.sites.filter(x=>x.type===k).reduce((a,x)=>a+x.count,0)]).filter(x=>x[1]).map(x=>x[0]+" "+x[1]).join(" · ")},
     {id:"floodrep",cat:"อุทกภัย 69",chip:["ล่าสุด "+FLOOD.reps[0].date,"bad"],t:"รายงานน้ำท่วม",d:"สรุปสถานการณ์อุทกภัยรายครั้ง ภาพ 16:9 และข้อความรายงานพร้อมส่ง",ic:I.help,c:"#C62828",n:String(FLOOD.reps[0].rows.reduce((a,r)=>a+(r[5]||0),0)),u:"ครัวเรือน",s:FLOOD.reps[0].date+" "+FLOOD.reps[0].time+" น. · "+FLOOD.reps[0].rows.length+" พื้นที่ · "+FLOOD.reps.length+" รายงาน"},
     {id:"wxmon",cat:"พยากรณ์อากาศ",chip:["อัปเดตอัตโนมัติ","info"],t:"ระบบติดตามและพยากรณ์อากาศ",d:"ฝนสะสม 24 ชม. ระดับน้ำ พยากรณ์ฝนรายชั่วโมงและแนวโน้ม 5 วัน",ic:I.wave,c:"#1C86C0",n:"5",u:"วันล่วงหน้า",s:"thaiwater.net · Open-Meteo · ข้อความรายงาน LINE"},
+    {id:"month",cat:"อ่างเก็บน้ำ",chip:["ย้อนหลัง 31 วัน","info"],t:"ปริมาณน้ำในอ่างย้อนหลัง 1 เดือน",d:"ข้อมูลรายวัน 9 อ่าง เทียบเกณฑ์ Rule Curve บันทึกภาพ PDF และ Excel",ic:I.doc,c:"#1565C0",n:"9",u:"อ่าง",s:"ระดับน้ำ · ปริมาณน้ำ · ไหลลง · ระบาย · ฝน",viz:""},
     {id:"dailyrep",cat:"รายงาน",chip:["ทุกเช้า 07.00 น.","info"],t:"รายงานน้ำประจำวัน",d:"ข้อความ LINE ภาพรายงานทั้งชุด และ PDF ย้อนหลังรายวัน",ic:I.doc,c:"#17A398",n:"14",u:"ภาพ",s:"ข้อความ LINE · ภาพ 1–15 · PDF"},
     {id:"present",cat:"Present",chip:["16:9","info"],t:"ข้อมูลสำหรับ Present",d:"ภาพแนวนอน 16:9 พร้อมใส่สไลด์นำเสนอ",ic:I.grid,c:"#123B7A",n:"8",u:"ภาพ",s:"สถานการณ์น้ำ · อ่างเกิน 80% · Inflow/Outflow · ฝนสะสม · จุดเสี่ยง · เครื่องจักร",viz:""},
     {id:"maps",cat:"แผนที่",chip:["4K · 8 อำเภอ","info"],t:"แผนที่แหล่งน้ำ และทางน้ำ",d:"แผนที่แหล่งน้ำ ทางน้ำรายอำเภอ และรายตำบล จังหวัดประจวบคีรีขันธ์",ic:I.grid,c:"#0E8A7A",n:"8",u:"อำเภอ",s:"64 แผ่น · รายงาน PDF รายอำเภอ",viz:""},{id:"gallery",cat:"รูปภาพ",chip:["8 อ่าง","info"],t:"รูปภาพอ่างเก็บน้ำ",d:"อ่างเก็บน้ำขนาดกลาง 8 แห่ง แขวนเป็นภาพ คลิกเพื่อดูแบบเต็มจอ",ic:I.grid,c:"#0E7490",n:"8",u:"อ่าง",s:"ภาพถ่ายอ่างเก็บน้ำ · ดูแบบเต็มจอ",viz:""},
@@ -7538,3 +7554,22 @@ $("wkJ").onclick=()=>save("jpg");$("wkP").onclick=()=>save("pdf");
 const x=()=>{v.classList.remove("on");document.body.style.overflow="";sc.classList.remove("z")};$("wkX").onclick=x;addEventListener("keydown",e=>{if(e.key==="Escape"&&v.classList.contains("on"))x()});im.onclick=()=>sc.classList.toggle("z");
 im.onerror=()=>{$("wkLb").textContent="โหลดภาพรายงานไม่สำเร็จ"};
 ["btnWeek","mhWeek"].forEach(i=>{const b=$(i);if(b)b.onclick=open_});})();</script><!--/wkrep-->
+<!--mosc--><div id="moVw" role="dialog" aria-label="ปริมาณน้ำในอ่างย้อนหลัง 1 เดือน" style="position:fixed;inset:0;z-index:320;background:rgba(5,10,20,.94);display:none;flex-direction:column"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));color:#fff"><div style="flex:1;min-width:200px;font:600 15px Kanit,'IBM Plex Sans Thai',sans-serif"><span id="moT"></span><small id="moL" style="display:block;font:400 12.5px 'IBM Plex Sans Thai',sans-serif;opacity:.75"></small></div><select id="moS" aria-label="เลือกอ่าง" style="padding:7px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 13px 'IBM Plex Sans Thai',sans-serif"></select><button type="button" class="mo-b pr" data-x="jpg">บันทึกรูปภาพ</button><button type="button" class="mo-b pr" data-x="pdf">บันทึก PDF</button><button type="button" class="mo-b pr" data-x="xlsx">Excel</button><button type="button" class="mo-b" id="moX">ปิด ✕</button></div><div id="moSc" style="flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:0 12px 20px"><img id="moIm" alt="" style="width:min(100%,900px);height:auto;background:#fff;border-radius:4px;cursor:zoom-in"></div></div>
+<style>#moVw.on{display:flex!important}#moVw .mo-b{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);font:600 13px 'IBM Plex Sans Thai',sans-serif;color:#fff}#moVw .mo-b.pr{background:#C9A227;color:#0B2545}#moVw select option{color:#000}#moSc.z img{width:200%!important;max-width:none}</style>
+<script>(function(){const $=i=>document.getElementById(i),g=$("moG");if(!g)return;let L=null,cur=null;
+const col=s=>s==="เหนือ URC"?"#C62828":s==="ต่ำกว่า LRC"?"#B7791F":"#2E7D4F";
+const f3=v=>(+v).toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3});
+async function load(){if(L)return L;try{const r=await fetch("prm/month/index.json?t="+Date.now());L=await r.json()}catch(e){L=null}return L}
+async function draw(){const d=await load();if(!d){g.innerHTML='<p class="wx-note">ยังไม่มีข้อมูล</p>';return}
+$("moSub").textContent="ข้อมูลรายวัน "+d.label+" ("+d.days+" วัน) · 9 อ่าง · ระดับน้ำ ปริมาณน้ำ น้ำไหลลง การระบาย ฝน และเกณฑ์ Rule Curve";
+g.innerHTML=d.items.map(m=>`<button type="button" class="mo-c" data-k="${m.key}"><img loading="lazy" src="prm/month/${m.key}_t.jpg?v=${d.end}" alt=""><span class="b"><b>${m.name}</b><span class="v"><strong>${f3(m.E)}</strong> ล้าน ลบ.ม. · ${(+m.F).toFixed(2)}%</span><span class="v">1 เดือน <span class="${m.dE<0?"mo-dn":"mo-up"}">${m.dE>0?"+":""}${f3(m.dE)}</span></span><span class="mo-st" style="background:${col(m.st)}">${m.st}</span></span></button>`).join("");
+$("moS").innerHTML=d.items.map(m=>`<option value="${m.key}">${m.name}</option>`).join("");
+g.querySelectorAll(".mo-c").forEach(b=>b.onclick=()=>open_(b.dataset.k))}
+function show(k){const m=L.items.find(x=>x.key===k);if(!m)return;cur=m;$("moIm").src="prm/month/"+k+".jpg?v="+L.end;$("moT").textContent="ปริมาณน้ำย้อนหลัง 1 เดือน · "+m.name;$("moL").textContent=m.label+" · ล่าสุด "+f3(m.E)+" ล้าน ลบ.ม. ("+(+m.F).toFixed(2)+"%)";$("moS").value=k}
+function open_(k){$("moVw").classList.add("on");document.body.style.overflow="hidden";show(k)}
+$("moS").onchange=e=>show(e.target.value);
+const x=()=>{$("moVw").classList.remove("on");document.body.style.overflow="";$("moSc").classList.remove("z")};$("moX").onclick=x;addEventListener("keydown",e=>{if(e.key==="Escape"&&$("moVw").classList.contains("on"))x()});$("moIm").onclick=()=>$("moSc").classList.toggle("z");
+document.querySelectorAll("#moVw .mo-b[data-x]").forEach(b=>b.onclick=async()=>{if(!cur)return;const ext=b.dataset.x,t=b.textContent;b.textContent="กำลังบันทึก…";const fn="ปริมาณน้ำย้อนหลัง1เดือน_"+cur.name.replace(/\s+/g,"")+"_"+cur.end+"."+ext;
+try{const r=await fetch("prm/month/"+cur.key+"."+ext+"?v="+L.end);const blob=await r.blob();let D=null;try{D=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){}
+if(D&&D.save)await D.save({filename:fn,data:blob});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}b.textContent="บันทึกแล้ว ✓"}catch(e){b.textContent="บันทึกไม่สำเร็จ"}setTimeout(()=>b.textContent=t,2200)});
+draw()})();</script><!--/mosc-->
