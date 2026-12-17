@@ -7557,7 +7557,7 @@ im.onerror=()=>{$("wkLb").textContent="โหลดภาพรายงาน�
 const col=s=>s==="เหนือ URC"?"#C62828":s==="ต่ำกว่า LRC"?"#B7791F":"#2E7D4F";
 const f3=v=>(+v).toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3});
 async function load(){if(L)return L;try{const r=await fetch("prm/month/index.json?t="+Date.now());L=await r.json()}catch(e){L=null}return L}
-async function draw(){const d=await load();if(!d){g.innerHTML='<p class="wx-note">ยังไม่มีข้อมูล</p>';return}
+async function draw(){if(!/github\.io|localhost|127\.0\.0\.1/.test(location.hostname)){g.innerHTML='<a class="mo-c" href="https://claude.ai/artifact/AUc3QWYmSF8q3LV525ZUTa" target="_blank" rel="noopener" style="padding:18px 18px;text-decoration:none;color:inherit"><span class="b"><b>เปิดหน้า ปริมาณน้ำในอ่างย้อนหลัง 1 เดือน ↗</b><span class="v">ภาพรายงานรายวันของ 9 อ่าง พร้อมบันทึกรูปภาพ PDF และ Excel (CSV)</span></span></a>';return}const d=await load();if(!d){g.innerHTML='<p class="wx-note">ยังไม่มีข้อมูล</p>';return}
 $("moSub").textContent="ข้อมูลรายวัน "+d.label+" ("+d.days+" วัน) · 9 อ่าง · ระดับน้ำ ปริมาณน้ำ น้ำไหลลง การระบาย ฝน และเกณฑ์ Rule Curve";
 g.innerHTML=d.items.map(m=>`<button type="button" class="mo-c" data-k="${m.key}"><img loading="lazy" src="prm/month/${m.key}_t.jpg?v=${d.end}" alt=""><span class="b"><b>${m.name}</b><span class="v"><strong>${f3(m.E)}</strong> ล้าน ลบ.ม. · ${(+m.F).toFixed(2)}%</span><span class="v">1 เดือน <span class="${m.dE<0?"mo-dn":"mo-up"}">${m.dE>0?"+":""}${f3(m.dE)}</span></span><span class="mo-st" style="background:${col(m.st)}">${m.st}</span></span></button>`).join("");
 $("moS").innerHTML=d.items.map(m=>`<option value="${m.key}">${m.name}</option>`).join("");
