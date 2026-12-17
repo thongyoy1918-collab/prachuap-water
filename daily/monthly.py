@@ -170,6 +170,10 @@ def write_xlsx(res,rows,est,same,fixes,path):
   for z in fixes: ws.append(['หมายเหตุ: '+z])
   ws.append(['ที่มา : โครงการชลประทานประจวบคีรีขันธ์ สำนักงานชลประทานที่ 14 (รายงานสถานการณ์น้ำประจำวัน และกราฟ Rule Curve ปี 2569)'])
   wb.save(path)
+  import csv  # สำเนา CSV (เปิดด้วย Excel ได้) สำหรับหน้าเว็บที่ส่ง .xlsx ไม่ได้
+  with open(path[:-5]+'.csv','w',encoding='utf-8-sig',newline='') as fo:
+    w=csv.writer(fo);w.writerow([ws['A1'].value]);w.writerow(H)
+    for row in ws.iter_rows(min_row=4,max_row=len(rows)+3,values_only=True): w.writerow([v.isoformat() if hasattr(v,'isoformat') else v for v in row])
 async def render(jobs):
   from playwright.async_api import async_playwright
   async with async_playwright() as p:
