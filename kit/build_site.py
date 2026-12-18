@@ -210,7 +210,7 @@ def read_trend(reports_dir, date, RC, RES):
             if d.date()<=date.date(): days[d.date()]=res
     # วันที่ไม่มีไฟล์รายงานในโฟลเดอร์ → เติมจากประวัติ daily/hist/<วันที่>.json (เซลล์ชีต 1.0 แถว 10–18 ตามลำดับอ่าง) ให้ครบ 7 วัน
     hd=os.environ.get('HIST_DIR') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'daily','hist')
-    for i in range(7):
+    for i in range(8):
         k=date.date()-dt.timedelta(days=i)
         if k in days: continue
         try: h=json.load(open(os.path.join(hd,k.isoformat()+'.json'),encoding='utf-8'))['s1']
@@ -220,7 +220,7 @@ def read_trend(reports_dir, date, RC, RES):
             e=h.get(f'E{10+j}');f=h.get(f'F{10+j}')
             if isinstance(e,(int,float)): res[key]={'cur':round(e,3),'pct':round(f*100 if isinstance(f,(int,float)) and f<=1.5 else (f or 0),3)}
         if len(res)==len(RESV): days[k]=res
-    keys=sorted(k for k in days if k>date.date()-dt.timedelta(days=7))[-7:]
+    keys=sorted(k for k in days if k>=date.date()-dt.timedelta(days=7))[-8:]  # วันฐาน + 7 วัน (เช่น 11–18) ตรงกับรายงานประจำสัปดาห์
     if len(keys)>=2:
         out={'src':'report','dates':[k.isoformat() for k in keys],'v':{},'p':{}}
         for key,_id,_nm,_t in RESV:

@@ -3871,7 +3871,7 @@ const TREND = __TREND__;
     const r=RES.find(x=>x.id===id);return{name:(r.type==="large"?"":"อ่างฯ ")+r.name,cap:r.cap,v:TREND.v[id],p:TREND.p[id]};
   };
   let tsel="all", unit="vol";
-  document.getElementById("trSub").textContent=`จากรายงานประจำวัน ${dlf(TD[0])} – ${dlf(TD[N-1])} · ${N} วัน`;
+  document.getElementById("trSub").textContent=`จากรายงานประจำวัน ${dlf(TD[0])} – ${dlf(TD[N-1])} · ${N-1} วัน`;
   document.getElementById("trNote").textContent=TREND.src==="report"
     ?"ที่มา: ปริมาณน้ำและ % ความจุในชีต 1.0 ของรายงานประจำวันแต่ละวัน (โฟลเดอร์ข้อมูลรายวัน)"
     :"ที่มา: ปริมาณน้ำจริงรายวันในไฟล์กราฟ RC (ไม่พบรายงานประจำวันครบ 7 วัน)";
@@ -3924,7 +3924,7 @@ const TREND = __TREND__;
     const pl=s.p[N-1];
     document.getElementById("trSide").innerHTML=`
       <div><div class="lab">${s.name} · ${dl(TD[N-1])}</div><div class="bn">${fmt(s.v[N-1],2)}<small>ล้าน ลบ.ม.</small></div>
-        <div class="dlc ${dVol>0.0005?"":dVol<-0.0005?"neg":"fl"}">${arrow(dVol)} ${fmt(Math.abs(dVol/(s.v.find(v=>v!=null)||1)*100),1)}% <span style="color:rgba(255,255,255,.45);font-weight:500;margin-left:4px">ใน ${N} วัน</span></div>
+        <div class="dlc ${dVol>0.0005?"":dVol<-0.0005?"neg":"fl"}">${arrow(dVol)} ${fmt(Math.abs(dVol/(s.v.find(v=>v!=null)||1)*100),1)}% <span style="color:rgba(255,255,255,.45);font-weight:500;margin-left:4px">ใน ${N-1} วัน</span></div>
         <div class="nt"><b style="color:${lvColor(pl)}">${fmt(pl,1)}%</b> ของความจุ ${fmt(s.cap,2)} · เปลี่ยน <b>${sgn(dVol,3)}</b></div></div>
       <div class="nt" style="margin-top:-8px">${dl(TD[0])} → ${dl(TD[N-1])} · ${sgn(s.p[N-1]-s.p.find(v=>v!=null),1)} จุด %</div>
       <div class="row"><span>เปลี่ยนจากเมื่อวาน</span><b class="num ${'dv '+cls(d1)}">${arrow(d1)} ${sgn(d1,3)}</b></div>
