@@ -7,6 +7,7 @@
 """
 import sys,os,re,json,glob,shutil,subprocess,datetime
 REPO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));K=os.path.join(REPO,'kit')
+os.environ.setdefault('HIST_DIR',os.path.join(REPO,'daily','hist'))
 rep=os.path.abspath(sys.argv[1]);W='/tmp/dash';shutil.rmtree(W,ignore_errors=True);os.makedirs(W+'/in/rc')
 for f in os.listdir(K):
     if os.path.isfile(os.path.join(K,f)): shutil.copy(os.path.join(K,f),W)

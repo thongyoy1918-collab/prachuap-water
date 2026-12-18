@@ -115,7 +115,10 @@ def read_report(path):
                     amp=re.search(r'(อ\.\S+)',name); amp=amp.group(1) if amp else ''
                     amp=amp.replace('อ.เมืองฯ','อ.เมืองประจวบฯ')
                     res[key]={'amp':amp,'cap':n(r[3],3),'cur':n(r[4],3),'pct':n(r[5],3),'recv':n(r[7],3),'inf':n(r[8],3),
-                              'rel':n(r[c_rel],3),'cms':n(r[c_rel+1],3),'ra':round(sum((r[k] if isnum(r[k]) else 0) for k in range(9,c_rel,2)),3),'rain':[n(r[k],1) for k in c_rain],'rain3':n(r[c_rain3],1)}
+                              'rel':n(r[c_rel],3),'cms':n(r[c_rel+1],3),'ra':round(sum((r[k] if isnum(r[k]) else 0) for k in range(9,c_rel,2)),3),'ra2':round(sum((r[k] if isnum(r[k]) else 0) for k in (9,11,15,17) if k<c_rel),4),'rain':[n(r[k],1) for k in c_rain],'rain3':n(r[c_rain3],1)}
+    for key,v in res.items():  # ช่อง 'รวมน้ำระบาย' บางอ่างไม่รวมน้ำประปา (เช่น ห้วยมงคล) → ใช้ผลรวมรายประเภทถ้ามากกว่า
+        if isnum(v.get('ra2')) and v['ra2']<5 and (not isnum(v.get('rel')) or (v['rel']<5 and v['ra2']>v['rel']+0.0005)):
+            print('release sum',key,v.get('rel'),'->',round(v['ra2'],3),file=sys.stderr); v['rel']=round(v['ra2'],3)
     for key,v in res.items():  # น้ำไหลลง/ระบาย กรอกเป็น ลบ.ม. แทน ล้าน ลบ.ม. (เช่น 472 แทน 0.472) → แปลงหน่วย
         for f in ('inf','rel'):
             if isnum(v.get(f)) and v.get('cap') and abs(v[f])>max(5,v['cap']*0.2):
@@ -205,7 +208,19 @@ def read_trend(reports_dir, date, RC, RES):
             try: d,_w,_rd,res,_st=read_report(f)
             except SystemExit as e: print('skip trend report',os.path.basename(f),e,file=sys.stderr); continue
             if d.date()<=date.date(): days[d.date()]=res
-    keys=sorted(days)[-7:]
+    # วันที่ไม่มีไฟล์รายงานในโฟลเดอร์ → เติมจากประวัติ daily/hist/<วันที่>.json (เซลล์ชีต 1.0 แถว 10–18 ตามลำดับอ่าง) ให้ครบ 7 วัน
+    hd=os.environ.get('HIST_DIR') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'daily','hist')
+    for i in range(7):
+        k=date.date()-dt.timedelta(days=i)
+        if k in days: continue
+        try: h=json.load(open(os.path.join(hd,k.isoformat()+'.json'),encoding='utf-8'))['s1']
+        except Exception: continue
+        res={}
+        for j,(key,_id,_nm,_t) in enumerate(RESV):
+            e=h.get(f'E{10+j}');f=h.get(f'F{10+j}')
+            if isinstance(e,(int,float)): res[key]={'cur':round(e,3),'pct':round(f*100 if isinstance(f,(int,float)) and f<=1.5 else (f or 0),3)}
+        if len(res)==len(RESV): days[k]=res
+    keys=sorted(k for k in days if k>date.date()-dt.timedelta(days=7))[-7:]
     if len(keys)>=2:
         out={'src':'report','dates':[k.isoformat() for k in keys],'v':{},'p':{}}
         for key,_id,_nm,_t in RESV:

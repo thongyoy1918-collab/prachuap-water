@@ -52,9 +52,9 @@ def make_html(end=None):
   rows=''
   for i,n in enumerate(NM):
     e=last['E'][i];p=e/CAP[i]*100;dv=e-base[i];si=sum(x['I'][i] for x in days);st=sum(x['T'][i] for x in days)
-    rows+=f'<tr><td class=l>{i+1}. {n}<span class=am> อ.{W["AMP"][i]}</span></td><td>{CAP[i]:,.2f}</td><td>{f3(base[i])}</td><td><b>{f3(e)}</b></td><td><span class=bar><i style="width:{min(p,100):.1f}%;background:{col(p)}"></i></span><b style="color:{col(p)}">{p:.2f}</b></td><td class="{"dn" if dv<-0.0005 else "up" if dv>0.0005 else ""}">{sg(dv)}</td><td>{f3(si)}</td><td>{f3(st)}</td></tr>'
+    rows+=f'<tr><td class=l>{i+1}. {n}<span class=am> อ.{W["AMP"][i]}</span></td><td>{CAP[i]:,.2f}</td><td>{f3(base[i])}</td><td><b>{f3(e)}</b></td><td><span class=bar><i style="width:{min(p,100):.1f}%;background:{col(p)}"></i></span><b style="color:{col(p)}">{p:.2f}</b></td><td class="{"dn" if dv<-0.0005 else "up" if dv>0.0005 else ""}">{sg(dv)}</td></tr>'
   pT=tot[-1]/capT*100
-  rows+=f'<tr class=tot><td class=l>รวม 9 อ่าง</td><td>{capT:,.2f}</td><td>{f3(tb)}</td><td>{f3(tot[-1])}</td><td>{pT:.2f}</td><td>{sg(tot[-1]-tb)}</td><td>{f3(sumI)}</td><td>{f3(sumT)}</td></tr>'
+  rows+=f'<tr class=tot><td class=l>รวม 9 อ่าง</td><td>{capT:,.2f}</td><td>{f3(tb)}</td><td>{f3(tot[-1])}</td><td>{pT:.2f}</td><td>{sg(tot[-1]-tb)}</td></tr>'
   med=[sum(x['E'][1:]) for x in days]
   # gauges
   grows=''
@@ -105,7 +105,7 @@ def make_html(end=None):
   word=lambda v:'เพิ่มขึ้น' if v>0.0005 else 'ลดลง' if v<-0.0005 else 'ทรงตัว'
   pts_=[f'ปริมาณน้ำรวม 9 อ่าง (ขนาดใหญ่ 1 กลาง 8) ณ {th(last["d"],1)} มี <b>{f3(tot[-1])} ล้าน ลบ.ม. ({pT:.2f}%)</b> {word(dT)} <b>{f3(abs(dT))} ล้าน ลบ.ม.</b> จาก {b_lab} ({tb/capT*100:.2f}%) เฉลี่ยวันละ {abs(dT)/len(days):.3f} ล้าน ลบ.ม.']
   sh=f' คิดเป็น {dP/dT*100:.0f}% ของปริมาณที่{word(dT)}ทั้งหมด' if abs(dT)>0.01 and dP*dT>0 else ''
-  pts_.append(f'เขื่อนปราณบุรี{word(dP)} {f3(abs(dP))} ล้าน ลบ.ม.{sh} (ไหลลงรวม {f3(sum(x["I"][0] for x in days))} · ระบายรวม {f3(sum(x["T"][0] for x in days))} ล้าน ลบ.ม.) ปัจจุบัน {f3(pri)} ล้าน ลบ.ม. ({prp:.2f}%)')
+  pts_.append(f'เขื่อนปราณบุรี{word(dP)} {f3(abs(dP))} ล้าน ลบ.ม.{sh} ปัจจุบัน {f3(pri)} ล้าน ลบ.ม. ({prp:.2f}%)')
   if full: pts_.append('อ่างฯ ขนาดกลางที่น้ำมากกว่า 80%: '+' · '.join(f'{a} {p:.1f}%' for a,p in sorted(full,key=lambda z:-z[1])))
   pts_.append(('อ่างฯ ที่น้ำน้อย (≤30%): '+' · '.join(f'<b>{a} {p:.2f}%</b>' for a,p in low)+' ควรติดตามการใช้น้ำต่อเนื่อง') if low else 'ไม่มีอ่างฯ ที่อยู่ในเกณฑ์น้ำน้อย (≤30%)')
   RN={'หัวงานอ่างฯ':'หัวงานอ่างฯ (สูงสุด)','สามร้อยยอด':'อ.สามร้อยยอด','บางสะพาน':'อ.บางสะพาน','บางสะพานน้อย':'อ.บางสะพานน้อย'}
@@ -169,7 +169,7 @@ def make_html(end=None):
   </div>
   
   <h2>สภาพน้ำในอ่างเก็บน้ำ<small>หน่วย ล้าน ลบ.ม. · เทียบ {b_lab} กับ {th(last["d"])}</small></h2>
-  <table><tr><th class=l>อ่างเก็บน้ำ</th><th>ความจุ</th><th>{b_lab}</th><th>{th(last["d"])}</th><th>% ความจุ</th><th>เปลี่ยนแปลง</th><th>ไหลลงรวม</th><th>ระบายรวม</th></tr>{rows}</table>
+  <table><tr><th class=l>อ่างเก็บน้ำ</th><th>ความจุ</th><th>{b_lab}</th><th>{th(last["d"])}</th><th>% ความจุ</th><th>เปลี่ยนแปลง</th></tr>{rows}</table>
   <h2>สถานการณ์น้ำท่า 5 สถานีหลัก<small>ระดับน้ำ ม. · Q ลบ.ม./วินาที</small></h2>
   <table><tr><th class=l>สถานี</th><th>ตลิ่ง</th><th>{th(days[0]["d"])}</th><th>{th(last["d"])}</th><th>สูงสุดในสัปดาห์</th><th>Q ขณะสูงสุด</th><th>ต่ำกว่าตลิ่ง (ม.)</th><th>สถานะ</th></tr>{grows}</table>
   <p class=note>การดำเนินการ: โครงการฯ บริหารจัดการน้ำในอ่างเก็บน้ำให้อยู่ในเกณฑ์เหมาะสมตาม Rule Curve และตามแผนการเพาะปลูกพืชฤดูแล้งปี 2568/69<br>เกณฑ์: ≤30% น้ำน้อย · 31–50% น้ำพอใช้ · 51–80% น้ำดี · &gt;80% น้ำดีมาก · น้ำท่า ปกติ &lt;80% ของตลิ่ง · เฝ้าระวัง 80–100% · ล้นตลิ่ง &gt;100%{''.join('<br>หมายเหตุ: '+z for z in FIXES)}{'<br>หมายเหตุ: ไม่มีข้อมูลวันที่ '+', '.join(th(m) for m in miss) if miss else ''}</p>

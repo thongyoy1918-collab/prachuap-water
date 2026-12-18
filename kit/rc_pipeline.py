@@ -54,6 +54,12 @@ def read_reports(report_dir):
             for i,k in KEY.items():
                 if k in nm and num(r[17]):
                     vals[i]=dict(J=round(r[17],3),R=round(r[22] or 0,3),T=round(r[25] or 0,3))
+        try:  # รวมน้ำระบายในแผ่น 'ข้อมูล' บางอ่างไม่รวมน้ำประปา → ใช้ผลรวม ส่งเข้าระบบ+ประปา+ลำน้ำเดิม+Spillway จากแผ่น 1.0 ถ้ามากกว่า
+            s1=list(openpyxl.load_workbook(p,data_only=True,read_only=True)['1.0'].iter_rows(min_row=10,max_row=18,max_col=20,values_only=True))
+            for i in vals:
+                rr=s1[i];tot=round(sum((rr[c] if num(rr[c]) else 0) for c in (9,11,15,17)),4)
+                if tot>vals[i]['T']+0.0005 and tot<5: vals[i]['T']=round(tot,4)
+        except Exception as e: print('release sum skip',os.path.basename(p),e)
         data[day]=dict(date=d,vals=vals,file=os.path.basename(p))
     return data
 
