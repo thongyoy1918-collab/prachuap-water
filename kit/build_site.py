@@ -140,6 +140,15 @@ def read_report(path):
                     after=[c for c in vals[idx[1]+1:] if isnum(c)]
                     if after: s['yesterday']=n(after[0],2)
     for s in streams: s.setdefault('yesterday',s['today'])
+    # ห้วยมงคล ตั้งแต่ 1 ธ.ค.: Outflow = ปริมาณน้ำที่หายไปจากวันก่อน + น้ำไหลลง (ตามที่ผู้ใช้กำหนด) ใช้ปริมาณน้ำวันก่อนจาก daily/hist
+    v=res.get('มงคล')
+    if v and isnum(v.get('cur')) and isinstance(date,dt.datetime) and date.month==12:
+        pd=(date-dt.timedelta(days=1)).date().isoformat()
+        hd=os.environ.get('HIST_DIR') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'daily','hist')
+        try:
+            pv=json.load(open(os.path.join(hd,pd+'.json'),encoding='utf-8'))['s1'].get('E12')
+            if isnum(pv): v['rel']=round(max(0.0,pv-v['cur']+(v.get('inf') or 0)),3); v['cms']=round(v['rel']*1e6/86400,3)
+        except Exception as e: print('mongkol diff outflow skip',e,file=sys.stderr)
     return date,weekday,rain_dates,res,streams
 
 RAIN_DEFAULT={"title":"ปริมาณฝนประจวบคีรีขันธ์","station":"กรมอุตุนิยมวิทยา สถานีประจวบคีรีขันธ์","date":"2026-10-19",

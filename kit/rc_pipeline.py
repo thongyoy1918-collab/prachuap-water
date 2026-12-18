@@ -22,6 +22,8 @@ def num(v): return isinstance(v,(int,float)) and not isinstance(v,bool)
 COLS={0:('M','O','W')}
 for _i in range(1,9): COLS[_i]=('J','R','T')
 SCOL={'J':9,'M':12}
+# ห้วยมงคล: ตั้งแต่ 1 ธ.ค. Outflow จริง = ปริมาณน้ำที่หายไปจากวันก่อน (+ น้ำไหลลง) ตามที่ผู้ใช้กำหนด
+DIFF_OUT={2:(12,1)}
 KEY={0:'ปราณบุรี',1:'ไทรงาม',2:'มงคล',3:'ยางชุม',4:'วังเต็น',5:'คลองบึง',6:'อ่างหิน',7:'ช่องลม',8:'จะกระ'}
 PNG={0:'0.กราฟปริมาณน้ำอ่างฯปราณบุรี',1:'1.กราฟRCอ่างฯห้วยไทรงาม+51',2:'2.กราฟRCอ่างฯห้วยมงคล+51',3:'3.กราฟRCน้ำอ่างฯยางชุม+51+ปรับเเผน',4:'4.กราฟRCอ่างฯวังเต็น+51+ปรับแผน',
      5:'5.กราฟRCอ่างฯคลองบึง+51+ปรับเเผน',6:'6.กราฟRCอ่างฯห้วยอ่างหิน+51',7:'7.กราฟRCอ่างฯช่องลม+51+ปรับเเผน',8:'8.กราฟRCอ่างฯคลองจะกระ+51+ปรับเผน'}
@@ -75,10 +77,10 @@ def patch(f,reports,outpath):
     idx=int(os.path.basename(f).split('.')[0])
     ws=openpyxl.load_workbook(f,data_only=True,read_only=True)['Table']
     cS,cI,cO=COLS[idx]; si=SCOL[cS]
-    rowof={}; jempty={}
+    rowof={}; jempty={}; jval={}
     for i,r in enumerate(ws.iter_rows(min_row=1,max_row=400,max_col=13,values_only=True),1):
         d=r[0]
-        if isinstance(d,dt.datetime): rowof[(d.month,d.day)]=i; jempty[(d.month,d.day)]=not num(r[si])
+        if isinstance(d,dt.datetime): rowof[(d.month,d.day)]=i; jempty[(d.month,d.day)]=not num(r[si]); jval[(d.month,d.day)]=r[si] if num(r[si]) else None
     z=zipfile.ZipFile(f); rels=z.read('xl/_rels/workbook.xml.rels').decode(); wbx=z.read('xl/workbook.xml').decode()
     rid=re.search(r'<sheet name="Table" sheetId="\d+" r:id="(rId\d+)"',wbx).group(1)
     target='xl/'+re.search(r'Id="'+rid+r'"[^>]*Target="([^"]+)"',rels).group(1).lstrip('/').replace('xl/','',1)
@@ -86,6 +88,10 @@ def patch(f,reports,outpath):
     for day,rep in sorted(reports.items()):
         if day in rowof and jempty.get(day) and idx in rep['vals']:
             v=rep['vals'][idx]; r=rowof[day]
+            v=dict(v); jval[day]=v['J']
+            if idx in DIFF_OUT and (day[0],day[1])>=DIFF_OUT[idx]:
+                pd=(dt.date(2026,*day)-dt.timedelta(days=1)); pv=jval.get((pd.month,pd.day))
+                if num(pv): v['T']=round(max(0.0,pv-v['J']+(v['R'] or 0)),4)
             for col,key in zip((cS,cI,cO),'JRT'): x=setcell(x,f'{col}{r}',v[key])
             filled.append(f'{day[1]}/{day[0]}')
     # latest date with data after patch

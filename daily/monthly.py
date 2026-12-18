@@ -50,6 +50,9 @@ def collect(res,isos):
       est.add(x['d'])
     x['F']=x['E']/cap*100;x['H']=cap-x['E']
   for i,x in enumerate(rows): x['dE']=x['E']-rows[i-1]['E'] if i else None
+  if key=='mongkhon':  # ห้วยมงคล ตั้งแต่ 1 ธ.ค.: ระบายรวม = ปริมาณน้ำที่หายไปจากวันก่อน + น้ำไหลลง (ตามที่ผู้ใช้กำหนด)
+    for i,x in enumerate(rows):
+      if i and x['d'][5:7]=='12' and x['dE'] is not None: x['out']=max(0.0,-x['dE']+x['I'])
   same=[x['d'] for i,x in enumerate(rows) if i and x['E']==rows[i-1]['E'] and x['lv']==rows[i-1]['lv']]
   RC=rc_table(ri)
   for x in rows: x.update(RC.get(x['d'][5:],dict(urc=None,lrc=None,lbc=None)))
@@ -103,7 +106,7 @@ def make_html(res,rows,est,same,fixes,fonts,logo):
   if sumL>0.0005: rel.append(f'ประปา {f3(sumL)}')
   if sumPR>0.0005: rel.append(f'ลงลำน้ำเดิม/ล้น Spillway {f3(sumPR)}')
   notes=[f'ปริมาณน้ำ{w(dE)}จาก {fm(a["E"])} เป็น {fm(b["E"])} ล้าน ลบ.ม. ({a["F"]:.2f}% → {b["F"]:.2f}%) · ฝนที่หัวงานรวม {sumRain:.1f} มม. · น้ำไหลลงรวม {f3(sumI)} · ระบายรวม {f3(sumO)} ล้าน ลบ.ม.'+(f' ({" · ".join(rel)})' if rel else ' (ไม่มีการระบาย)'),
-   ('เทียบเกณฑ์ Rule Curve: '+' · '.join(f'{k} {v} วัน' for k,v in cnt.items()))+(f' · ปริมาณน้ำลดลงมากกว่าส่วนที่ระบาย เฉลี่ยวันละ {loss:.3f} ล้าน ลบ.ม. (ระเหย/รั่วซึม/ใช้น้ำที่ไม่ได้บันทึก)' if loss>0.002 else '')]
+   ('เทียบเกณฑ์ Rule Curve: '+' · '.join(f'{k} {v} วัน' for k,v in cnt.items()))+(' · ตั้งแต่ 1 ธ.ค. ระบายรวมของห้วยมงคล = ปริมาณน้ำที่ลดลงจากวันก่อน + น้ำไหลลง' if res[0]=='mongkhon' else '')+(f' · ปริมาณน้ำลดลงมากกว่าส่วนที่ระบาย เฉลี่ยวันละ {loss:.3f} ล้าน ลบ.ม. (ระเหย/รั่วซึม/ใช้น้ำที่ไม่ได้บันทึก)' if loss>0.002 else '')]
   fl=[]
   if est: fl.append('* ระดับน้ำประมาณจากวันก่อน-หลัง (รายงานวันนั้นไม่มีระดับน้ำ)')
   if same: fl.append('† ค่าเท่ากับวันก่อนหน้า ควรตรวจสอบว่ากรอกข้อมูลใหม่แล้ว')
