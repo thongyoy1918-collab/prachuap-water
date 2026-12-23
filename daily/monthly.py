@@ -41,6 +41,10 @@ def collect(res,isos):
     p_,x,n_=rows[i-1],rows[i],rows[i+1]
     if abs(x['E']-(p_['E']+n_['E'])/2)>0.02*cap and abs(p_['E']-n_['E'])<0.01*cap:
       v=x['E'];x['E']=round((p_['E']+n_['E'])/2,3);fixes.append('ปริมาณน้ำวันที่ %s ในรายงานบันทึกเป็น %g ผิดปกติ จึงใช้ค่าเฉลี่ยวันก่อน-หลัง %.3f'%(th(x['d']),v,x['E']))
+  if len(rows)>2:  # วันแรกกระโดด (เช่น ปราณบุรี 23 พ.ย. = 391) → ต่อแนวจาก 2 วันถัดไป
+    x,n1,n2=rows[0],rows[1],rows[2]
+    if abs(x['E']-n1['E'])>0.02*cap and abs(n1['E']-n2['E'])<0.01*cap:
+      v=x['E'];x['E']=round(2*n1['E']-n2['E'],3);fixes.append('ปริมาณน้ำวันที่ %s ในรายงานบันทึกเป็น %g ผิดปกติ จึงประมาณจากแนวโน้มวันถัดไป %.3f'%(th(x['d']),v,x['E']))
   est=set()
   for i,x in enumerate(rows):
     if not isinstance(x['lv'],(int,float)):
@@ -210,5 +214,9 @@ def build(end=None):
   asyncio.run(render(jobs))
   idx=dict(end=isos[-1],start=isos[0],label='%s – %s'%(th(isos[0]),th(isos[-1],True)),days=len(isos),items=metas)
   json.dump(idx,open(os.path.join(OUT,'index.json'),'w'),ensure_ascii=False,indent=1)
-  print('monthly',idx['label'],len(metas));return idx
+  print('monthly',idx['label'],len(metas))
+  try:  # อินโฟกราฟิก 16:9 การเปลี่ยนแปลง 1 เดือน (หัวข้อ Present)
+    import change169;change169.build(end)
+  except Exception as e: print('change169 skip',e)
+  return idx
 if __name__=='__main__': build(sys.argv[1] if len(sys.argv)>1 else None)
