@@ -2963,7 +2963,12 @@ function ap(){document.querySelectorAll("#hub .tile").forEach(t=>{
  const s=t.querySelector(".lnk>span:last-child");if(s&&!s.dataset.t3){s.dataset.t3=1;s.title="บันทึกภาพ";s.classList.add("t3cam");s.insertAdjacentHTML("afterbegin",CAM)}
 });}
 const go=()=>{ap();const h=document.getElementById("hub");if(h)new MutationObserver(()=>{clearTimeout(go.t);go.t=setTimeout(ap,60)}).observe(h,{childList:true,subtree:true})};
-document.readyState==="loading"?addEventListener("DOMContentLoaded",go):go();setTimeout(ap,1500)})();</script></body></html></script>
+document.readyState==="loading"?addEventListener("DOMContentLoaded",go):go();setTimeout(ap,1500)})();</script><script>/*DLFIX*/(function(){let D=null,tried=false;const get=async()=>{if(!tried){tried=true;try{D=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){D=null}}return D};
+document.addEventListener("click",async e=>{const a=e.target.closest&&e.target.closest("a[download]");if(!a||!window.claude)return;e.preventDefault();e.stopPropagation();
+ const fn=a.getAttribute("download")||decodeURIComponent((a.getAttribute("href")||"file").split("/").pop().split("?")[0]),t=a.textContent;a.textContent="กำลังบันทึก…";
+ try{const d=await get();const r=await fetch(a.getAttribute("href"));if(!r.ok)throw 0;const b=await r.blob();if(d&&d.save){const res=await d.save({filename:fn,data:b});a.textContent=res&&res.status==="saved"?"บันทึกแล้ว ✓":"ยกเลิก"}else{window.open(a.href,"_blank");a.textContent=t}}catch(err){a.textContent="บันทึกไม่สำเร็จ"}
+ setTimeout(()=>a.textContent=t,2200)},true)})();</script>
+</body></html></script>
         <style>
         .pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px}
         .pr-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
