@@ -5051,7 +5051,7 @@ const INF_RIVS=[[[99.935,12.631],[99.919,12.635]],[[99.856,12.627],[99.839,12.62
 const INF_LL={pranburi:[12.46256,99.79311],saingam:[12.5638,99.68847],mongkol:[12.56996,99.8022],yangchum:[12.08169,99.68595],wangten:[12.14691,99.73445],khlongbueng:[11.93371,99.70635],anghin:[11.96493,99.69911],chonglom:[11.56661,99.53165],chakra:[11.5417,99.49391]};
 const INF_AMP=[["อ.หัวหิน",99.66,12.53],["อ.ปราณบุรี",99.67,12.40],["อ.สามร้อยยอด",99.68,12.25],["อ.กุยบุรี",99.72,12.10],["อ.เมืองฯ",99.75,11.79],["อ.ทับสะแก",99.55,11.57],["อ.บางสะพาน",99.43,11.25],["อ.บางสะพานน้อย",99.30,11.06]];
 function drawInfo169(K){
-  const W=1920,H=1170,cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;const c=cv.getContext("2d");c.scale(2,2);
+  const W=1920,H=1080,cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;const c=cv.getContext("2d");c.scale(2,2);
   const NV="#0f2c4f",GOLD="#f5c518",MUT="#5b6b7a",LN="#e3e9f0",f3=v=>fmt(+v||0,3);
   const lvC=p=>p<=30?"#d39e00":p<=50?"#1f8f4e":p<=80?"#1e8fd8":"#e03a3a",lvT=p=>p<=30?"น้ำน้อย":p<=50?"น้ำพอใช้":p<=80?"น้ำดี":"น้ำดีมาก";
   const R=RES.map(r=>({...r,rl:Math.max(+r.rel||0,+r.ra||0)})),cap=R.reduce((a,r)=>a+r.cap,0),cur=R.reduce((a,r)=>a+r.cur,0),inf=R.reduce((a,r)=>a+(+r.inf||0),0),rel=R.reduce((a,r)=>a+r.rl,0),pct=cur/cap*100;
@@ -5077,7 +5077,7 @@ function drawInfo169(K){
    T(c,"หน่วย ล้าน ลบ.ม.",40,888,{s:14,c:"#a9bdd4"})}
   const card=(x,y,w,h,t)=>{c.save();c.shadowColor="rgba(16,40,70,.12)";c.shadowBlur=16;c.shadowOffsetY=3;rr(c,x,y,w,h,18);c.fillStyle="#fff";c.fill();c.restore();c.fillStyle="#17a398";c.fillRect(x+27,y+16,4.5,27);T(c,t,x+43,y+40,{s:26.5,w:700,c:NV})};
   // map card (example x545-1313,y195-1345)
-  const mx=425,my=152,mw=598,mh=896;card(mx,my,mw,mh,"ตำแหน่งอ่างเก็บน้ำ");
+  const mx=425,my=152,mw=598,mh=882;card(mx,my,mw,mh,"ตำแหน่งอ่างเก็บน้ำ");
   {const sc=693/722,ox=mx+112,oy=my+92,OS=K&&K.os;
    const DW=398,DH=722,x0=99.1,x1=100.08,y0=10.9,y1=12.72,cs=0.979,dk=Math.min(DW/((x1-x0)*cs),DH/(y1-y0)),dox=(DW-(x1-x0)*cs*dk)/2,doy=(DH-(y1-y0)*dk)/2;
    const Q=(lo,la)=>[dox+(lo-x0)*cs*dk,doy+(y1-la)*dk];
@@ -5124,15 +5124,15 @@ function drawInfo169(K){
        fitT(c,p.r.name,bx+16,p.by+22,bw-24,{s:15,w:600,c:"#1d2433"});T(c,p.r.pct.toFixed(1)+"%",bx+16,p.by+48,{s:23,w:800,c:col});T(c,f3(p.r.cur),bx+bw-10,p.by+47,{s:12.5,c:MUT,a:"right"})})});
    pts.forEach(p=>{if(p.r.type==="large"){rr(c,p.X-11,p.Y-11,22,22,2);c.fillStyle="#f08a1c";c.fill();c.strokeStyle="#fff";c.lineWidth=2.2;c.stroke()}else{c.beginPath();c.moveTo(p.X,p.Y-14);c.lineTo(p.X+12,p.Y+8);c.lineTo(p.X-12,p.Y+8);c.closePath();c.fillStyle=GOLD;c.fill();c.strokeStyle="#6b4e00";c.lineWidth=1.5;c.stroke()}});
    // legend (example y1308 -> 1019)
-   const ly=1025;c.fillStyle=LN;c.fillRect(mx+23,ly-28,mw-46,1.2);let lx=mx+27;
+   const ly=my+mh-23;c.fillStyle=LN;c.fillRect(mx+23,ly-28,mw-46,1.2);let lx=mx+27;
    c.fillStyle="#f08a1c";c.fillRect(lx,ly-14,13,13);lx+=19+T(c,"อ่างฯ ขนาดใหญ่",lx+19,ly-2,{s:14.5,c:"#33475b"})+14;
    c.beginPath();c.moveTo(lx+7,ly-16);c.lineTo(lx+14,ly-2);c.lineTo(lx,ly-2);c.closePath();c.fillStyle=GOLD;c.fill();c.strokeStyle="#6b4e00";c.lineWidth=1;c.stroke();lx+=19+T(c,"อ่างฯ ขนาดกลาง",lx+19,ly-2,{s:14.5,c:"#33475b"})+14;
    c.fillStyle="#2fb1f5";c.fillRect(lx,ly-9,22,3);lx+=28+T(c,"ลำน้ำสายหลัก",lx+28,ly-2,{s:14.5,c:"#33475b"})+14;
    c.fillStyle="#e53935";c.fillRect(lx,ly-9,22,3);T(c,"ขอบเขตจังหวัด",lx+28,ly-2,{s:14.5,c:"#33475b"})}
   // table card (example x1340-2402,y195-910)
-  const tx=1044,tw=828,ty=152,th=557;card(tx,ty,tw,th,"สภาพอ่างเก็บน้ำรายแห่ง");
+  const tx=1044,tw=828,ty=152,th=533;card(tx,ty,tw,th,"สภาพอ่างเก็บน้ำรายแห่ง");
   {let lx=tx+24;[["≤30% น้ำน้อย",lvC(20)],["31–50% น้ำพอใช้",lvC(40)],["51–80% น้ำดี",lvC(70)],[">80% น้ำดีมาก",lvC(90)]].forEach(([t,col])=>{rr(c,lx,ty+60,13,13,3);c.fillStyle=col;c.fill();lx+=20+T(c,t,lx+20,ty+72,{s:16.5,c:MUT})+20});
-   const X={no:tx+24,nm:tx+64,bar:tx+263,pc:tx+509,v:tx+624,i:tx+714,o:tx+804},hy=ty+101,rh=44;
+   const X={no:tx+24,nm:tx+64,bar:tx+263,pc:tx+509,v:tx+624,i:tx+714,o:tx+804},hy=ty+101,rh=40;
    [["ที่",X.no,"left"],["อ่างเก็บน้ำ",X.nm,"left"],["% ความจุ",X.bar,"left"],["ปริมาณน้ำ",X.v,"right"],["ไหลลง",X.i,"right"],["ระบาย",X.o,"right"]].forEach(([t,x,a])=>T(c,t,x,hy,{s:14,c:MUT,a}));
    c.fillStyle="#cfd9e4";c.fillRect(tx+24,hy+9,tw-48,1.6);
    const dash=v=>(+v||0)>0.0005?f3(v):"–";
@@ -5144,10 +5144,10 @@ function drawInfo169(K){
    T(c,`รวม ${R.length} อ่าง`,X.nm,by,{s:19.5,w:700,c:"#fff"});rr(c,X.bar,by-12,152,10,5);c.fillStyle="rgba(255,255,255,.2)";c.fill();rr(c,X.bar,by-12,152*Math.min(1,pct/100),10,5);c.fillStyle=GOLD;c.fill();
    T(c,pct.toFixed(1)+"%",X.pc,by,{s:19,w:700,c:GOLD,a:"right"});T(c,f3(cur),X.v,by,{s:19,w:700,c:"#fff",a:"right"});T(c,f3(inf),X.i,by,{s:17,w:700,c:"#fff",a:"right"});T(c,f3(rel),X.o-6,by,{s:17,w:700,c:"#fff",a:"right"})}
   // stations card (example y940-1450)
-  const sy=732,sh=398;card(tx,sy,tw,sh,"สถานการณ์น้ำท่า 5 สถานีหลัก");
-  {T(c,"ปกติ <80% ตลิ่ง · เฝ้าระวัง 80–100% · ล้นตลิ่ง >100%",tx+24,sy+70,{s:14.5,c:MUT});
+  const sy=702,sh=332;card(tx,sy,tw,sh,"สถานการณ์น้ำท่า 5 สถานีหลัก");
+  {T(c,"ปกติ <80% ตลิ่ง · เฝ้าระวัง 80–100% · ล้นตลิ่ง >100%",tx+24,sy+64,{s:14.5,c:MUT});
    const ord=["GT.7","GT.20","KY.3","GT.9","GT.10"],S=ord.map(k=>(typeof STREAMS!=="undefined"?STREAMS:[]).find(s=>String(s[0]).toUpperCase().replace("GT10","GT.10")===k)).filter(Boolean);
-   const X={nm:tx+24,lv:tx+374,bk:tx+474,q:tx+574,tr:tx+694,st:tx+775},hy=sy+97,rh=48;
+   const X={nm:tx+24,lv:tx+374,bk:tx+474,q:tx+574,tr:tx+694,st:tx+775},hy=sy+90,rh=44;
    [["สถานี",X.nm,"left"],["ระดับน้ำ",X.lv,"right"],["ตลิ่ง",X.bk,"right"],["Q",X.q,"right"],["แนวโน้ม",X.tr,"right"],["สถานะ",X.st,"center"]].forEach(([t,x,a])=>T(c,t,x,hy,{s:14,c:MUT,a}));
    c.fillStyle="#cfd9e4";c.fillRect(tx+24,hy+9,tw-48,1.6);
    S.forEach((s,i)=>{const y=hy+10+i*rh,by=y+28,[code,loc,qm,q,bank,yd,td]=s,d=(+td)-(+yd),pb=bank?td/bank*100:0;if(i)c.fillStyle=LN,c.fillRect(tx+24,y,tw-48,1);
@@ -5155,7 +5155,7 @@ function drawInfo169(K){
      T(c,"+"+(+td).toFixed(2),X.lv,by+2,{s:19,w:700,c:"#1d2433",a:"right"});T(c,"+"+(+bank).toFixed(2),X.bk,by,{s:17,c:MUT,a:"right"});T(c,(+q).toFixed(2),X.q,by,{s:17,c:"#1d2433",a:"right"});
      T(c,(d>0.0005?"▲ +":d<-0.0005?"▼ ":"■ ")+(d<-0.0005?d.toFixed(2):Math.abs(d).toFixed(2)),X.tr,by,{s:17,w:700,c:d>0.0005?"#e0751c":d<-0.0005?"#1e8fd8":MUT,a:"right"});
      const st=pb>100?["ล้นตลิ่ง","#e03a3a"]:pb>=80?["เฝ้าระวัง","#f08a1c"]:["ปกติ","#1f8f4e"];rr(c,X.st-26,by-17,52,24,12);c.fillStyle=st[1];c.fill();T(c,st[0],X.st,by,{s:14,w:700,c:"#fff",a:"center"})})}
-  T(c,"โครงการชลประทานประจวบคีรีขันธ์ · สำนักงานชลประทานที่ 14",425,1145,{s:14.5,c:MUT});T(c,"ที่มา: รายงานสถานการณ์น้ำประจำวัน (ข้อมูล 08.00 น.)",1872,1145,{s:14.5,c:MUT,a:"right"});
+  T(c,"โครงการชลประทานประจวบคีรีขันธ์ · สำนักงานชลประทานที่ 14",425,1064,{s:14.5,c:MUT});T(c,"ที่มา: รายงานสถานการณ์น้ำประจำวัน (ข้อมูล 08.00 น.)",1872,1064,{s:14.5,c:MUT,a:"right"});
   return cv}
 
 
