@@ -2979,6 +2979,9 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",go):go();set
           <div class="pr-card"><h3>การเปลี่ยนแปลงปริมาณน้ำในอ่างเก็บน้ำ ย้อนหลัง 1 เดือน · 16:9</h3><p id="prChSub">9 อ่าง · ปริมาณน้ำต้น-ปลายช่วง เปลี่ยนแปลงเทียบความจุ และเส้นแนวโน้มรายวัน</p>
             <div class="pr-img"><img src="prm/month/change1m.jpg?v=20261223" alt="การเปลี่ยนแปลงปริมาณน้ำในอ่างเก็บน้ำ ย้อนหลัง 1 เดือน" loading="lazy"></div>
             <div class="pr-act"><a class="btn-sec" href="prm/month/change1m.jpg" download="การเปลี่ยนแปลงปริมาณน้ำ_1เดือน_16x9.jpg" style="text-decoration:none">บันทึกภาพ 16:9</a></div></div>
+          <div class="pr-card"><h3>วิเคราะห์ Rule Curve อ่างเก็บน้ำห้วยมงคล · 16:9</h3><p>สถานะเทียบ URC/LBC/LRC ปี 2569 · น้ำที่ลดลงเดือน ธ.ค. · คาดการณ์ปี 2570 และข้อเสนอแนะ · ข้อมูล ณ 23 ธ.ค. 2569</p>
+            <div class="pr-img"><img src="prm/pres/mongkhon_rc.jpg?v=20261223" alt="วิเคราะห์ Rule Curve อ่างเก็บน้ำห้วยมงคล" loading="lazy"></div>
+            <div class="pr-act"><a class="btn-sec" href="prm/pres/mongkhon_rc.jpg" download="วิเคราะห์RuleCurve_ห้วยมงคล_23ธค69.jpg" style="text-decoration:none">บันทึกภาพ 16:9</a></div></div>
           <div class="pr-card"><h3>แผนการจัดสรรน้ำและการเพาะปลูกพืช ฤดูแล้ง 69/70 · 16:9</h3><p>แผนจัดสรรน้ำ 146.94 ล้าน ลบ.ม. · แผนเพาะปลูก 114,123 ไร่ · คป.ประจวบฯ และ คป.ปราณบุรี</p>
             <div class="pr-img"><img src="prm/pres/plan6970.jpg?v=20261223" alt="แผนการจัดสรรน้ำและการเพาะปลูกพืช ฤดูแล้ง 69/70" loading="lazy"></div>
             <div class="pr-act"><a class="btn-sec" href="prm/pres/plan6970.jpg" download="แผนการจัดสรรน้ำและการเพาะปลูกพืช_6970.jpg" style="text-decoration:none">บันทึกภาพ 16:9</a></div></div>
@@ -3001,8 +3004,9 @@ document.readyState==="loading"?addEventListener("DOMContentLoaded",go):go();set
             <div class="pr-img"><img id="prFwImg" alt="ภาพตัวอย่างปริมาณน้ำไหลเข้า-ระบายออกสะสม 16:9"></div>
             <div class="pr-act"><button class="btn-sec" id="prFwSave" type="button">บันทึกภาพ 16:9</button></div></div>
           <div class="pr-card" id="prOneCard"><h3>รายงานอ่างเก็บน้ำรายอ่าง 16:9</h3><p id="prOneSub">โค้งปฏิบัติการ (Rule Curve) และ Inflow / Outflow รายเดือน ปีนี้ · เลือกอ่าง</p>
-            <div class="pr-img"><img id="prOneImg" alt="ภาพตัวอย่างรายงานอ่างเก็บน้ำรายอ่าง 16:9"></div>
-            <div class="pr-act"><select id="prOneSel" aria-label="เลือกอ่างเก็บน้ำ" style="margin-right:auto;font:inherit;font-size:13.5px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></select><button class="btn-sec" id="prOneSave" type="button">บันทึกภาพ 16:9</button></div></div>
+            <div id="prOneChk" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px"></div>
+            <div id="prOneList" style="display:flex;flex-direction:column;gap:12px"></div>
+            </div>
           <div class="pr-card"><h3>ฝนสะสม 24 ชั่วโมง 16:9</h3><p id="prR24Sub">แผนที่ฝน 24 ชม. · ฝนสูงสุดรายอำเภอ · ฝนหัวงาน</p>
             <div class="pr-img"><img id="prR24Img" alt="ภาพตัวอย่างฝนสะสม 24 ชั่วโมง 16:9"></div>
             <div class="pr-act"><button class="btn-sec" id="prR24Save" type="button">บันทึกภาพ 16:9</button></div></div>
@@ -7039,14 +7043,19 @@ function drawReservoir169(r){
   T(c,`ที่มา: รายงานสถานการณ์น้ำประจำวัน และไฟล์กราฟ Rule Curve · โครงการชลประทานประจวบคีรีขันธ์ · เดือน ${lastM} ผลจริงถึงวันที่ ${DS} ส่วนแผนเป็นทั้งเดือน`,30,H-10,{s:13,c:RP.muted});
   T(c,"ข้อมูลน้ำประจวบฯ",W-30,H-10,{s:14,w:700,c:RP.navy2,a:"right"});
   return cv}
-(function(){const S=document.getElementById("prOneSel"),im=document.getElementById("prOneImg");if(!S)return;
-  RES.forEach(r=>{const o=document.createElement("option");o.value=r.id;o.textContent=(r.type==="large"?"":"อ่างฯ ")+r.name;S.appendChild(o)});
-  try{S.value=localStorage.getItem("prOneSel")||RES[0].id}catch(e){S.value=RES[0].id}if(!S.value)S.value=RES[0].id;
-  const go=()=>{const r=RES.find(x=>x.id===S.value);if(!r)return;try{localStorage.setItem("prOneSel",r.id)}catch(e){}try{drawReservoir169(r).toBlob(b=>{if(b){if(im.dataset.u)URL.revokeObjectURL(im.dataset.u);const u=URL.createObjectURL(b);im.src=u;im.dataset.u=u}})}catch(e){console.error(e)}
-    const sub=document.getElementById("prOneSub");if(sub)sub.textContent=`โค้งปฏิบัติการ (Rule Curve) และ Inflow / Outflow รายเดือน · ${(r.type==="large"?"":"อ่างฯ ")+r.name} · ข้อมูล ณ ${window.PR_DATE||""}`};
-  S.onchange=go;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(go,300));
-  document.getElementById("prOneSave").onclick=()=>{sel=S.value;expKind="one169";openExport()};})();
-/*ONE169_END*/</script>
+(function(){const C=document.getElementById("prOneChk"),L=document.getElementById("prOneList");if(!C||!L)return;
+  const nm=r=>(r.type==="large"?"":"อ่างฯ ")+r.name;let on=[];try{on=JSON.parse(localStorage.getItem("prOneChk")||"[]")}catch(e){}on=on.filter(id=>RES.some(r=>r.id===id));if(!on.length)on=[RES[0].id];
+  const chip=(t,act,onclick)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("aria-pressed",act?"true":"false");b.style.cssText="font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid "+(act?"var(--accent)":"var(--line)")+";background:"+(act?"var(--accent)":"var(--surface)")+";color:"+(act?"#fff":"var(--ink)");b.onclick=onclick;return b};
+  const save=()=>{try{localStorage.setItem("prOneChk",JSON.stringify(on))}catch(e){}};
+  const chips=()=>{C.innerHTML="";RES.forEach(r=>{const a=on.includes(r.id);C.appendChild(chip((a?"✓ ":"")+nm(r),a,()=>{on=a?on.filter(x=>x!==r.id):RES.map(x=>x.id).filter(x=>x===r.id||on.includes(x));if(!on.length)on=[r.id];save();chips();draw()}))});
+    const all=on.length===RES.length;C.appendChild(chip(all?"ล้างที่เลือก":"เลือกทั้งหมด",false,()=>{on=all?[RES[0].id]:RES.map(x=>x.id);save();chips();draw()}))};
+  const draw=()=>{L.innerHTML="";on.forEach(id=>{const r=RES.find(x=>x.id===id);if(!r)return;const w=document.createElement("div");
+    w.innerHTML='<div class="pr-img"><img alt=""></div><div class="pr-act" style="margin-top:6px;align-items:center"><span style="margin-right:auto;font-size:13.5px;font-weight:600"></span><button class="btn-sec" type="button">บันทึกภาพ 16:9</button></div>';
+    const im=w.querySelector("img");im.alt="รายงาน "+nm(r)+" 16:9";w.querySelector("span").textContent=nm(r);
+    w.querySelector("button").onclick=()=>{sel=r.id;expKind="one169";openExport()};L.appendChild(w);
+    setTimeout(()=>{try{drawReservoir169(r).toBlob(b=>{if(b)im.src=URL.createObjectURL(b)})}catch(e){console.error(e)}},30)});
+    const sub=document.getElementById("prOneSub");if(sub)sub.textContent=`โค้งปฏิบัติการ (Rule Curve) และ Inflow / Outflow รายเดือน · ติ๊กเลือกอ่างที่ต้องการแสดง (${on.length} อ่าง) · ข้อมูล ณ ${window.PR_DATE||""}`};
+  chips();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(draw,300));})(); /*ONE169_END*/</script>
 <script>/*PRM_START*/
 (function(){const G=document.querySelector('.prm-group'),SEC=G&&G.closest('section');if(!G)return;G.hidden=false;
  const cr=document.getElementById('prmCrumb');let AMP='muang',S='ww';
