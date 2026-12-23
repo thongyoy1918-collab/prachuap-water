@@ -26,6 +26,17 @@ for f in sorted(glob.glob(rd+"/*.xlsx")):
                     d=d.date() if isinstance(d,datetime.datetime) else d
                     day[d]=float(v or 0)
             break
+# รายงานรุ่นหลัง (ตั้งแต่ปลาย พ.ย. 69) ไม่ปรับแผ่น 'ข้อมูล คป.ประจวบฯ' แล้ว → ใช้ฝน 24 ชม. ของสถานีในอ.เมืองฯ
+# (อ่างฯ คลองบึง แถว 13 และอ่างฯ ห้วยอ่างหิน แถว 14 คอลัมน์ L แผ่น 'รวม') เฉลี่ย 2 สถานี ตามวันที่ในช่อง B3
+for f in sorted(glob.glob(rd+"/*.xlsx")):
+    try:
+        ws=openpyxl.load_workbook(f,read_only=True,data_only=True)["รวม"]
+        rows=[list(r) for r in ws.iter_rows(min_row=1,max_row=16,max_col=12,values_only=True)]
+        d=rows[2][1];d=d.date() if isinstance(d,datetime.datetime) else d
+        if not isinstance(d,datetime.date) or d in day: continue
+        v=[x[11] for x in (rows[12],rows[13]) if isinstance(x[11],(int,float))]
+        day[d]=round(sum(v)/len(v),1) if v else 0.0;FALLBACK=True
+    except Exception as e: print("skip รวม",f,e)
 new=sorted(d for d in day if d>last)
 if not new:
     print("rain: no new days (data to",R["date"],")");sys.exit(0)
@@ -37,7 +48,7 @@ for d in new:
         Y={"year":y,"vals":[None]*12};R["years"].append(Y)
     m=d.month-1;Y["vals"][m]=round((Y["vals"][m] or 0)+day[d],1)
 R["date"]=new[-1].isoformat()
-if "คป.ประจวบ" not in R.get("station",""):
+if "คป.ประจวบ" not in R.get("station","") and "อ.เมือง" not in R.get("station",""):
     R["station"]=R.get("station","")+f" · หลัง {last.day}/{last.month} สะสมเพิ่มจากสถานี คป.ประจวบฯ (รายงานประจำวัน)"
 json.dump(R,open(rp,"w",encoding="utf-8"),ensure_ascii=False)
 print("rain: added",[(d.isoformat(),day[d]) for d in new],"gap days without data:",[d.isoformat() for d in gap],"-> date",R["date"])
