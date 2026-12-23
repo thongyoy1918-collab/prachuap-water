@@ -1,0 +1,7 @@
+{
+ "iso": "2026-12-23",
+ "errors": {
+  "8.jpg": "403 Client Error: Forbidden for url: https://weather.tmd.go.th/ryg/ryg240_latest.jpg"
+ },
+ "images": 13
+}
