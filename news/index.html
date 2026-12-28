@@ -315,8 +315,12 @@ async function save(blob,name){
  const gas=typeof google!=='undefined'&&google.script&&google.script.run;
  if(gas){status('กำลังเตรียมไฟล์…');const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(blob)});
   google.script.run.withSuccessHandler(url=>{showLink(url,name);status('ไฟล์พร้อมแล้ว กดปุ่ม “ดาวน์โหลด” ด้านล่างใบข่าว')}).withFailureHandler(e=>status('บันทึกไม่สำเร็จ: '+e.message)).saveFile(b64,name,blob.type);return}
+ ping(name);
  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
  showLink(url,name,true);if(blob.type.startsWith('image/')){$('savedImg').src=url;$('saved').style.display='block'}status('ดาวน์โหลด '+name)}
+const NOTIFY_URL='https://script.google.com/macros/s/AKfycbyI3bDo9q2WCqtCUcYzukQyqns4brYGPVWNcGY2LZyh142ATbkmxaYfzh6Ujdipj4sU/exec';
+function ping(name){try{const body=JSON.stringify({app:'rid14-news',file:name,photos:photos.length,device:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'มือถือ':'คอมพิวเตอร์'});
+ if(!(navigator.sendBeacon&&navigator.sendBeacon(NOTIFY_URL,new Blob([body],{type:'text/plain'}))))fetch(NOTIFY_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body}).catch(()=>{})}catch(e){}}
 function showLink(url,name,local){let box=$('dlbox');if(!box){box=document.createElement('p');box.id='dlbox';box.className='foot';$('saved').before(box)}
  box.innerHTML='';const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';if(local)a.download=name;a.className='pri';a.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;text-decoration:none;font-weight:600;color:#fff';a.textContent='⬇ ดาวน์โหลด '+name;box.append(a)}
 $('dlJpg').onclick=async()=>{draw();save(await blobOf('image/jpeg',0.93),fileBase()+'.jpg')};
@@ -350,7 +354,7 @@ $('dlDocx').onclick=async()=>{
  const blob=await D.Packer.toBlob(doc);await save(new Blob([blob],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),fileBase()+'.docx');
  }catch(e){status('สร้าง Word ไม่สำเร็จ: '+(e.message||e))}finally{$('dlDocx').disabled=false}};
 
-(async()=>{try{sample=await window.claude?.use?.('sample')}catch(e){}try{downloads=await window.claude?.use?.('downloads')}catch(e){}if(!sample){$('ai').hidden=true;$('notes').hidden=true;document.querySelector('label[for=notes]').hidden=true;document.querySelector('.go').style.gridTemplateColumns='1fr auto'}})();
+(async()=>{try{sample=await window.claude?.use?.('sample')}catch(e){}try{downloads=await window.claude?.use?.('downloads')}catch(e){}if(!sample){const st=document.querySelectorAll('.steps li')[1];if(st)st.lastChild.textContent='ประกอบข่าว';$('ai').hidden=true;$('notes').hidden=true;document.querySelector('label[for=notes]').hidden=true;document.querySelector('.go').style.gridTemplateColumns='1fr auto'}})();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
